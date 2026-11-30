@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>W13 LinkedIn Sequence Review</title>
+<style>
+:root{
+  --brand:#0b57d0;--page:#f4f2ee;--ink:#1d1d1f;--muted:#6b6b6b;--s:.85;--pw:417px;--ph:876px;
+  --gc:#039be5;--hl:#fff3b0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit}
+a{color:#6F46B7}
+
+/* top bar (matches the Content Studio) */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px;background:#fff;border-bottom:1px solid #e3e1dc;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--gc);color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+.brand-title{font-weight:700;font-size:15px}
+.brand-sub{font-size:12px;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg,.seg2{display:inline-flex;border:1px solid #d6d3cc;border-radius:999px;overflow:hidden;background:#fff}
+.seg button,.seg2 button{border:0;background:transparent;padding:6px 12px;font-size:12.5px;color:#333;cursor:pointer}
+.seg button.on,.seg2 button.on{background:var(--ink);color:#fff}
+.btn{border:1px solid #141414;background:#141414;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer}
+.btn.ghost{background:#fff;color:#141414;border-color:#cfccc5}
+.btn.ghost.on{background:#141414;color:#fff}
+.btn:hover{opacity:.88}
+.tally{font-size:12px;color:#444;background:#f1efea;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.tally b{color:#141414}
+.syncb{font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 10px;background:#fff1dc;color:#a15c00}
+
+/* layout */
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 56px)}
+.sidenav{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:18px 12px 40px;border-right:1px solid #e3e1dc;background:#fbfaf8}
+.sidenav h4{margin:14px 8px 6px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.sidenav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:12.5px;line-height:1.3;color:#222;text-decoration:none}
+.sidenav a:hover{background:#efece6}
+.sidenav a small{display:block;color:#6b6b6b;font-size:11px}
+.dots{display:inline-flex;gap:3px;flex:0 0 auto}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d6d3cc}
+.dots i.on{background:#00A85A}
+main{padding:18px 0 60px;min-width:0}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.sidenav{display:none}}
+
+/* findings panel */
+.panel{margin:0 26px 8px;background:#fff;border:1px solid #e6e3dd;border-radius:14px;padding:16px 18px}
+.panel h2{margin:0 0 6px;font-size:18px}
+.panel p{margin:0 0 8px;font-size:13.5px;line-height:1.5}
+.panel ul,.panel ol{margin:0 0 8px;padding-left:20px;font-size:13.5px;line-height:1.5}
+.panel li{margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#f7f5f1;border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12px;color:var(--muted)}
+.panel details{margin-top:8px}
+.panel summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#6F46B7}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eeebe5;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* campaign rows */
+.campaign{padding:14px 0 6px}
+.campaign-head{padding:0 26px 6px}
+.campaign-head h2{margin:0;font-size:20px;letter-spacing:-.2px}
+.campaign-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:1100px}
+.rail{display:flex;gap:26px;overflow-x:auto;padding:14px 26px 22px;align-items:flex-start}
+.rail::-webkit-scrollbar{height:10px}
+.rail::-webkit-scrollbar-thumb{background:#d4d1ca;border-radius:6px}
+body.fit3 .rail{flex-wrap:wrap;overflow-x:visible}
+
+/* card */
+.pcard{width:calc(var(--pw) * var(--s));flex:0 0 auto}
+.pcard.hide{display:none}
+.chead{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;min-height:92px}
+.crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pid{font-weight:800;font-size:14px}
+.when{font-size:12.5px;color:var(--muted)}
+.badge{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.b-ok{background:#d7f5ec;color:#0b5e4a}.b-warn{background:#fff1dc;color:#a15c00}.b-bad{background:#fde3e1;color:#b42318}.b-fmt{background:#ecebfb;color:#3f32a8}
+.cidea{font-size:12.5px;color:#444;line-height:1.4}
+
+/* iPhone frame (same geometry as the Content Studio) */
+.phone-wrap{width:calc(var(--pw) * var(--s));height:calc(var(--ph) * var(--s));position:relative}
+.phone{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph);transform:scale(var(--s));transform-origin:top left;background:#0b0b0c;border-radius:64px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.18)}
+.phone::before{content:"";position:absolute;inset:3px;border-radius:61px;border:1.5px solid rgba(255,255,255,.14);pointer-events:none}
+.screen{position:relative;width:393px;height:852px;background:#fff;border-radius:52px;overflow:hidden;display:flex;flex-direction:column;color:#1f1f1f}
+.island{position:absolute;top:23px;left:50%;transform:translateX(-50%);width:126px;height:37px;border-radius:20px;background:#000;z-index:5}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:139px;height:5px;border-radius:3px;background:#000;z-index:5}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:18px 32px 0 44px;height:54px;font-weight:600;font-size:16px;flex:0 0 auto}
+.sb-icons{display:flex;gap:6px;align-items:center}
+
+/* Google Calendar event view */
+.gc-top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 4px;color:#444;flex:0 0 auto}
+.gc-top .r{display:flex;gap:22px}
+.gc-body{flex:1;overflow-y:auto;padding:6px 0 90px}
+.gc-title{display:flex;gap:16px;padding:8px 20px 12px}
+.gc-sq{width:16px;height:16px;border-radius:4px;background:var(--gc);margin-top:6px;flex:0 0 auto}
+.gc-title h3{margin:0;font-size:22px;line-height:1.25;font-weight:400;color:#1f1f1f}
+.gc-title .d{font-size:14px;color:#5f6368;margin-top:6px}
+.gc-row{display:flex;gap:18px;padding:12px 20px;font-size:14.5px;color:#3c4043;align-items:flex-start}
+.gc-row svg{flex:0 0 auto;color:#5f6368;margin-top:1px}
+.gc-desc{white-space:pre-wrap;line-height:1.45;font-size:14px;color:#3c4043;word-wrap:break-word;min-width:0}
+.added{background:var(--hl);border-radius:3px}
+body.nohl .added{background:transparent}
+.caps{background:#fde3e1;border-radius:3px}
+body.nohl .caps{background:transparent}
+.gc-rsvp{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e8eaed;padding:12px 18px 30px;display:flex;align-items:center;gap:10px;font-size:14px;color:#3c4043}
+.gc-rsvp span{flex:1}
+.chip{border:1px solid #dadce0;border-radius:18px;padding:6px 14px;font-size:14px;color:#3c4043;background:#fff}
+
+/* review box */
+.rev{margin-top:12px;background:#fff;border:1px solid #e6e3dd;border-radius:12px;padding:12px 12px 10px;font-size:12.5px}
+.appr{display:flex;gap:10px;flex-wrap:wrap}
+label.ck{display:inline-flex;align-items:center;gap:7px;font-weight:600;cursor:pointer;user-select:none;padding:6px 10px;border-radius:8px;border:1px solid #e3e1dc}
+label.ck input{width:16px;height:16px;accent-color:#00A85A}
+label.ck.on{background:#E1F8EC;border-color:#9fe2bd;color:#0b6e4f}
+label.ck span small{display:block;font-weight:500;font-size:11px;color:#0b6e4f;margin-top:2px}
+.rev textarea,.rev input[data-name]{width:100%;margin-top:8px;border:1px solid #d6d3cc;border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px}
+.rev textarea{min-height:62px;resize:vertical}
+.feed{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.fbi{display:flex;gap:8px}
+.fav{width:24px;height:24px;border-radius:50%;background:#ecebfb;color:#3f32a8;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fbh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.fbh span{font-size:11px;color:#6b6b6b}
+.fbt{line-height:1.4;margin-top:1px}
+.fbe{color:#6b6b6b}
+.fbrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.saved{font-size:11.5px;color:#6b6b6b}
+.syncb.ok{background:#E1F8EC;color:#0b6e4f}
+.brand-links{font-size:12.5px;margin-top:2px}.brand-links a{color:#6F46B7;font-weight:600;text-decoration:none}
+.info{margin-top:10px;font-size:12.5px;background:#fff;border:1px solid #e6e3dd;border-radius:12px;padding:10px 12px}
+.info summary{cursor:pointer;font-weight:700}
+.info dl{margin:8px 0 0}
+.info dt{font-weight:700;margin-top:8px}
+.info dd{margin:2px 0 0;color:#333;line-height:1.45}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+
+/* channel sections */
+.chan{margin:26px 26px 0;padding:14px 0 0;border-top:2px solid #e3e1dc;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chan h2{margin:0;font-size:24px;letter-spacing:-.3px}
+.chan span{font-size:13px;color:var(--muted)}
+.empty{margin:12px 26px 8px;background:#fff;border:1px dashed #cfccc5;border-radius:14px;padding:16px 18px;font-size:13.5px;line-height:1.5;max-width:900px}
+.empty h3{margin:0 0 6px;font-size:16px}
+.empty ol{margin:6px 0 0;padding-left:20px}
+.chsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.chsum div{background:#f7f5f1;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
+.chsum b{display:block;font-size:15px;margin-bottom:4px}
+/* Gmail-style phone */
+.gm-top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 4px;color:#444;flex:0 0 auto}
+.gm-top .r{display:flex;gap:22px}
+.gm-body{flex:1;overflow-y:auto;padding:4px 0 40px}
+.gm-subj{padding:6px 20px 10px;font-size:21px;line-height:1.3;color:#1f1f1f}
+.gm-subj .lbl{display:inline-block;font-size:11px;background:#eef0f3;color:#444;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.gm-orig{display:block;font-size:12px;color:#b42318;margin-top:6px}
+.gm-from{display:flex;gap:12px;padding:6px 20px 12px;align-items:center}
+.gm-av{width:38px;height:38px;border-radius:50%;background:#0b57d0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.gm-from b{font-size:14.5px;font-weight:600}
+.gm-from small{display:block;font-size:12.5px;color:#5f6368}
+.gm-text{white-space:pre-wrap;line-height:1.45;font-size:14px;color:#1f1f1f;padding:4px 20px;word-wrap:break-word}
+.gm-text a,.gm-link{color:#1a73e8;word-break:break-all}
+.gm-unsub{padding:14px 20px 0;font-size:12px;color:#5f6368}
+
+.li-top{display:flex;align-items:center;gap:12px;padding:8px 16px 10px;border-bottom:1px solid #e8e8e8;flex:0 0 auto}
+.li-top b{font-size:15px}.li-top small{display:block;font-size:12px;color:#666}
+.li-body{flex:1;overflow-y:auto;padding:14px 14px 40px;background:#fff}
+.li-kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#666;text-align:center;margin:0 0 10px}
+.li-msg{display:flex;gap:10px}
+.li-av{width:34px;height:34px;border-radius:50%;background:#0a66c2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.li-bub{white-space:pre-wrap;font-size:14px;line-height:1.45;color:#1f1f1f;word-wrap:break-word;min-width:0}
+.li-bub b{display:block;font-size:13.5px;margin-bottom:2px}
+.li-len{font-size:12px;margin-top:10px;color:#666;text-align:right}
+.li-len.bad{color:#b42318;font-weight:700}
+.li-err{margin:30px 10px;padding:14px;border:1px dashed #b42318;border-radius:10px;color:#b42318;font-size:13.5px;line-height:1.45}
+
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;font-size:12.5px}
+.flow .st{border:1px solid #d6d3cc;background:#fff;border-radius:10px;padding:6px 10px}
+.flow .st.prop{border-style:dashed;color:#6b4e00;background:#fff8e6}
+.flow .ar{color:#999}
+.leadbar,.modebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.leadbar button,.modebar button{border:1px solid #d6d3cc;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;text-align:left}
+.leadbar button.on,.modebar button.on{background:#141414;color:#fff;border-color:#141414}
+.leadbar small{opacity:.7;margin-left:4px}
+.stage-rail{display:flex;gap:22px;overflow-x:auto;padding:6px 26px 30px;align-items:flex-start}
+.stage-rail .pcard{scroll-snap-align:start}
+.snum{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#141414;color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center;margin-right:6px}
+.inspec{font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;background:#e6f4ef;color:#0b5e4a}
+.inspec.prop{background:#fff1cc;color:#6b4e00}
+.meta{font-size:12px;line-height:1.45;color:#333;margin-top:6px}.meta b{color:#141414}
+.copyb{border:1px solid #d6d3cc;background:#fff;border-radius:8px;padding:4px 9px;font-size:11.5px;cursor:pointer}
+.prev{margin-top:8px;font-size:12px}.prev summary{cursor:pointer;color:#555}
+.prev pre{white-space:pre-wrap;font:12px/1.45 inherit;background:#f6f5f2;border-radius:8px;padding:8px;margin:6px 0 0}
+.pl{border-radius:3px;padding:0 1px}
+.src-research{background:#d9f2e6}.src-role{background:#dbe8fb}.src-company_sector{background:#ece6fb}.src-sector,.src-generic{background:#eeeeee}
+body.nohl .pl{background:transparent}
+.sbadge{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.sbadge.src-research{color:#0b5e4a}.sbadge.src-role{color:#1d4f91}.sbadge.src-company_sector{color:#4a2f9a}.sbadge.src-sector,.sbadge.src-generic{color:#444}
+.tok{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#fff1cc;border-radius:4px;padding:0 3px}
+.li-sep{text-align:center;font-size:11px;color:#777;margin:14px 0 10px}
+.li-inv{border:1px solid #e3e3e3;border-radius:12px;padding:12px;margin-top:4px}
+.li-inv .h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.li-inv .h small{display:block;color:#666;font-size:12px}
+.li-inv .note{white-space:pre-wrap;font-size:14px;line-height:1.45;background:#f3f6f8;border-radius:10px;padding:10px}
+.li-inv .btns{display:flex;gap:8px;margin-top:12px}.li-inv .btns span{flex:1;text-align:center;border-radius:999px;padding:7px;font-weight:600;font-size:14px;border:1px solid #666;color:#444}
+.li-inv .btns span.acc{background:#0a66c2;border-color:#0a66c2;color:#fff}
+.li-msg+.li-msg{margin-top:14px}
+.li-bub small{display:block;color:#777;font-size:11.5px;font-weight:400;margin-bottom:3px}
+table.eng{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+table.eng td,table.eng th{border-top:1px solid #e6e3dd;padding:8px 6px;vertical-align:top;text-align:left}
+table.eng th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#666}
+table.eng .ev{color:#555;font-size:11.5px;margin-top:4px}
+table.eng .rev{margin-top:6px}
+.ladder{counter-reset:l;list-style:none;padding:0;margin:8px 0 0}
+.ladder li{counter-increment:l;margin:0 0 6px;padding-left:28px;position:relative;font-size:13px;line-height:1.45}
+.ladder li:before{content:counter(l);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#141414;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.twocol{grid-template-columns:1fr}}
+.twocol>div{min-width:0}.twocol code{word-break:break-all}
+.toklbl{font-size:11px;color:#777;margin-left:4px}
+@media(max-width:700px){table.eng,table.eng tbody,table.eng tr,table.eng td{display:block;width:auto!important;min-width:0!important}
+  table.eng tr:first-child{display:none}table.eng td{border-top:0;padding:6px 0}table.eng tr{border-top:1px solid #e6e3dd;padding:8px 0}}
+@media(max-width:600px){.topbar{position:static}}
+</style></head>
+<body class="fit3">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">in</span><div>
+    <div class="brand-title">FINTECH Circle · Webinar 13 · LinkedIn sequence</div>
+    <div class="brand-sub">Draft for review · <span id="evdate"></span> · sent from Abhay Rajesh's account · nothing has been loaded into Tantra</div>
+  </div></div>
+  <div class="controls">
+    <div class="tally" id="tally"></div><span class="syncb" id="sync">Connecting…</span>
+    <button class="btn ghost on" id="hl">Highlight opening line</button>
+    <div class="seg" id="scale"><button data-v="1">100%</button><button data-v="0.85" class="on">85%</button><button data-v="0.7">70%</button></div>
+    <button class="btn" id="copyfb">Copy feedback</button>
+  </div>
+</header>
+<div class="layout"><nav class="sidenav" id="sidenav"></nav>
+<main id="main">
+<section class="panel" id="overview">
+  <h2>The sequence</h2>
+  <div class="flow" id="flow"></div>
+  <p style="font-size:13px;margin:10px 0 0">Each phone shows the thread as the lead sees it at that stage. Pick an example lead to see their opening line in the first message, or switch to <b>Tokens</b> to see exactly what goes into Tantra.
+  Opening line colour = where it came from: <span class="sbadge src-research">Company research</span> <span class="sbadge src-role">Role-based</span> <span class="sbadge src-company_sector">Company + sector</span> <span class="sbadge src-sector">Sector / generic fallback</span></p>
+  <div class="leadbar" id="leadbar"></div>
+  <div class="modebar" id="modebar"><button data-m="sample" class="on">Sample lead</button><button data-m="tokens">Tokens (as loaded into Tantra)</button></div>
+</section>
+<div class="stage-rail" id="rail"></div>
+<section class="panel" id="engine">
+  <h2>Personalisation engine: the opening line</h2>
+  <div class="twocol"><div>
+  <p style="font-size:13px;margin:0">One line, 20 to 35 words, straight after "Thanks for connecting". It says one true thing about the lead's work and lets it point towards board or advisory work. The message after it does the inviting, so the line never mentions the session. The first rule in this list that can be met wins:</p>
+  <ol class="ladder">
+    <li><b>Company research</b>: a fact from the company's own website (found from the email domain) that matters to someone in this role.</li>
+    <li><b>Company research</b>: the company's stated business focus or a recent initiative.</li>
+    <li><b>Company research</b>: a plain link between what the company does and the person's role.</li>
+    <li><b>Role-based</b>: no usable fact, so a line built from the role (finance, risk, legal, investment, technology, operations, commercial) naming the company.</li>
+    <li><b>Sector fallback</b>: no usable company or role, so a sector line (or a generic line when the sector is unknown).</li>
+  </ol></div><div>
+  <p style="font-size:13px;margin:0"><b>Guards.</b> The email domain only tells us which website to read. It is never treated as a fact about the company. Webmail, self-employed, holdout leads and blocked sites (bot checks, logins, parked domains) go straight to the fallback. Each reply is checked automatically: 20 to 35 words, fits the 600-character message, no question, link, dash, hype word or mention of the session, and no number that is not on the fetched page. A failed reply keeps the fallback. Every line records its source and the pages read, so any line can be traced to its source.</p>
+  <p style="font-size:13px"><b>Prompt:</b> <code>prompts/linkedin_opening_line_prompt.md</code> · runner <code>prompts/templates/li_research_line.py</code>. The research lines below were written on 30 Nov by applying that prompt by hand to each firm's own website. The people are fictional; the firms and facts are real.</p>
+  </div></div>
+  <table class="eng" id="engtable"></table>
+</section>
+<section class="panel" id="changes">
+  <h2>What changed, and why</h2>
+  <div class="twocol"><div>
+  <p style="font-size:13px;margin:0"><b>Problems with the 28 Nov version</b></p>
+  <ul style="font-size:13px">
+    <li>The opening line did two jobs: personalising and pitching ("…and our next session shows how its shortlist is built"). It read like a template with the company name dropped in, and the next paragraph's "runs <i>it</i> live" only worked if the line had mentioned the session.</li>
+    <li>Most lines (35 to 45 words) led with a regulation: SMCR, Solvency UK, the UK Corporate Governance Code, FCA operational resilience. Every lead was steered to an audit or risk committee angle.</li>
+    <li>The connection note described FINTECH Circle and assumed the person was "moving into fintech board roles".</li>
+    <li>One message, then nothing. Anyone who accepted but did not click got no second, different reason to reply.</li>
+  </ul></div><div>
+  <p style="font-size:13px;margin:0"><b>What this version does</b></p>
+  <ul style="font-size:13px">
+    <li><b>L1 note:</b> a plain reason to connect (what the team works on) with no assumption about the person and no pitch. 196 characters with a long first name, under the 200 limit.</li>
+    <li><b>L2 first message:</b> line, then the session in one sentence (Susanne, date, time, the episode topic, Q&amp;A), then one link with the replay as the low-effort option. The template no longer depends on the line's wording.</li>
+    <li><b>Opening lines:</b> researched from the company website where possible. The role and sector fallbacks are rewritten as 20 to 35 word observations, with no UK-only rules (UK and EU leads now get the same LinkedIn lines). Calendar and email lines are unchanged.</li>
+    <li><b>L3 and L4 (proposed):</b> L3 gives one useful point about how board searches run and asks an easy question, with no link. L4 offers the replay and says it is the last message. Neither repeats L2.</li>
+  </ul></div></div>
+</section>
+<section class="panel" id="unchanged">
+  <h2>Left unchanged · decisions for the operator</h2>
+  <div class="twocol"><div>
+  <p style="font-size:13px;margin:0"><b>Not changed</b></p>
+  <ul style="font-size:13px">
+    <li>Webinar: <span id="evd2"></span>, WebinarGeek broadcast 7141685, speaker line incl. CAB Payments Holdings plc.</li>
+    <li>Link <code>webinar.fintechcircle.com/in0</code> (302 to the <code>utm_source=linkedin&amp;utm_campaign=w13_li</code> URL), click tracking off.</li>
+    <li>Steps and timing in <code>prompts/sequences/w13_linkedin.json</code>: profile visit → note after 1 day → message 1 day after acceptance. Sending window Mon–Fri 08:00–17:00 UTC. Sender Abhay Rajesh, LinkedIn steps <code>template_only</code>.</li>
+    <li>Audience (FINTECH ICP with a LinkedIn URL), the 20% opener holdout (holdout leads are never researched), the line delivery through the Tantra <code>company</code> field, and the shared review sheet.</li>
+  </ul></div><div>
+  <p style="font-size:13px;margin:0"><b>Recommended, not applied</b></p>
+  <ul style="font-size:13px">
+    <li><b>Decision 3, follow-ups:</b> checked 30 Nov in Tantra's API spec and live settings. Tantra has <b>no stop-on-reply setting</b> (account reply handling only auto-unsubscribes on stop words) and LinkedIn replies are not visible over the API. So L3/L4 would also reach people who replied. <code>tantra_sequence.py</code> now refuses a spec with LinkedIn follow-ups unless it sets <code>"reply_stop": "manual_stop_list"</code>, and <code>tantra_sequence.py stop</code> stops named people before each follow-up day.</li>
+    <li><b>Timing:</b> with acceptance delays, L4 only lands before 10 Dec if the sequence starts by about 1 Dec. Later than that, send L3 only.</li>
+    <li><b>Per-segment links:</b> the spec uses <code>/in0</code> for every lead, although <code>/in1</code>–<code>/in6</code> exist, so the UTM content does not split by sector.</li>
+    <li><b>Research run:</b> <code>li_research_line.py --run</code> needs the <code>anthropic</code> package and an API key on the Mac (neither is set up yet). Check its output on this page before loading.</li>
+  </ul></div></div>
+</section>
+</main></div>
+<div class="toast" id="toast">Saved</div>
+<script>
+(function(){
+const STAGES=[{"tid": "L1", "id": "w13-li-l1", "name": "Connection note", "purpose": "Give a plain, credible reason to connect. No webinar, no link, no pitch: the invitation comes after they accept.", "kind": "note", "text": "Hi {{firstName}},\n\nI'm Abhay from the FINTECH Circle Board Programme team. We work with senior financial services people adding board and advisory roles to their careers.\n\nWould be good to connect.", "limit": 200, "worst": 196, "checks": [], "prev": "Hi {{firstName}},\n\nI'm Abhay from the FINTECH Circle team. We run live sessions for senior financial services leaders moving into fintech board roles.\n\nGood to connect.", "prevNote": "v6 (28 Nov)", "when": "1 day after the profile visit", "cta": "Accept the request (no link, no ask)", "inspec": true}, {"tid": "L2", "id": "w13-li-l2", "name": "First message after they accept", "purpose": "Main introduction: one grounded observation about them, then the session, then one simple next step.", "kind": "message", "text": "Thanks for connecting, {{firstName}}.\n\n[[LINE]]\n\nOur next live session may be useful. On Thursday 10 December at 12:00 UK time, Susanne Chishti, Chair of FINTECH Circle and independent NED at CAB Payments Holdings plc, covers how to access the top UK fintech board seats in 2027, with Q&A.\n\nIt is free, and you get the replay if the time does not suit:\nhttps://webinar.fintechcircle.com/in0\n\nAbhay\nFINTECH Circle", "limit": 600, "worst": 599, "checks": [], "prev": "Thanks for connecting, {{firstName}}.\n\nRegulated fintechs need NEDs who can sit on, and chair, the board risk committee. A risk or compliance leader at Aviva is closer to that seat than most, and our next session shows how its shortlist is built.\n\nSusanne Chishti, Chair of FINTECH Circle and independent NED at CAB Payments Holdings plc, runs it live on Thursday 10 December at 12:00 UK time, with Q&A.\n\nFree seat, plus the replay if the time does not suit:\nhttps://webinar.fintechcircle.com/in0\n\nAbhay\nFINTECH Circle", "prevNote": "v6 (28 Nov), shown for the Aviva Chief Risk Officer example", "when": "1 day after they accept", "cta": "Register: free, replay included (one short link)", "inspec": true}, {"tid": "L3", "id": "w13-li-l3", "name": "Follow-up 1: a question", "purpose": "Start a conversation, not repeat the invite: one useful point the earlier messages did not make (due diligence on a seat), then an easy question. No link.", "kind": "message", "text": "Hi {{firstName}},\n\nOne part of board work that gets less attention than the search itself is due diligence on the seat: the firm's regulatory position, how the board works, and the personal liability a NED takes on.\n\nIs a board or advisory role something you are weighing up for 2027, or not on the radar yet? A one-line reply is plenty.\n\nAbhay", "limit": 600, "worst": 343, "checks": [], "prev": null, "prevNote": null, "when": "Proposed: 3 working days after L2, only if no reply", "cta": "Reply with one line (no link)", "inspec": false}, {"tid": "L4", "id": "w13-li-l4", "name": "Final follow-up: the replay", "purpose": "Close politely with one new reason to register (the 6-step framework), the replay for anyone the time does not suit, and a clear last message.", "kind": "message", "text": "Last note from me on this, {{firstName}}.\n\nAlongside how searches run, Susanne's session on Thursday 10 December at 12:00 UK time covers the 6-step framework for being board-ready in regulated fintech. If the time does not work, registering still sends you the replay:\nhttps://webinar.fintechcircle.com/in0\n\nEither way, good to be connected.\n\nAbhay", "limit": 600, "worst": 347, "checks": [], "prev": null, "prevNote": null, "when": "Proposed: 2 working days after L3, only if no reply", "cta": "Register for the replay, or ignore. Says it is the last message", "inspec": false}], LEADS=[{"pid": "p1", "first": "Sarah", "name": "Chief Risk Officer, Aviva plc", "company": "Aviva plc", "title": "Chief Risk Officer", "country": "United Kingdom", "seg": "s2", "segName": "Insurance", "line": "A risk role that spans insurance, wealth and retirement, as it does at Aviva, is close to what a fintech board looks for in the NED who chairs its risk committee.", "source": "research", "fallback": "Regulated fintechs need NEDs who can sit on, and in time chair, the risk committee, and the risk judgement built at Aviva is the experience those committees look for.", "fallbackSource": "role", "evidence": "aviva.com/about-us: \"Serving customers in insurance, wealth and retirement.\"", "url": "https://www.aviva.com/about-us/"}, {"pid": "p2", "first": "Daniel", "name": "CFO, Revolut Ltd", "company": "Revolut Ltd", "title": "CFO", "country": "United Kingdom", "seg": "s4", "segName": "Financial services and markets", "line": "Fintech audit committees need at least one member with recent, hands-on finance experience, and a finance leader at Revolut brings the background those seats are usually filled from.", "source": "role", "fallback": "Fintech audit committees need at least one member with recent, hands-on finance experience, and a finance leader at Revolut brings the background those seats are usually filled from.", "fallbackSource": "role", "evidence": "revolut.com returns a bot-check page (\"Just a quick security check\"), so no verified fact: the deterministic role line is used.", "url": "https://www.revolut.com/en-GB/about-revolut/"}, {"pid": "p3", "first": "James", "name": "Managing Director, HSBC Holdings plc", "company": "HSBC Holdings plc", "title": "Managing Director, Global Banking", "country": "United Kingdom", "seg": "s1", "segName": "Banking", "line": "Banking at HSBC means working where trade and investment cross Asia, the Middle East, Europe and the Americas, and that cross-border view is something growing fintech boards look for.", "source": "research", "fallback": "Banking leaders at HSBC already carry the kind of personal accountability fintech boards look for, and it is often the first thing a nomination committee wants to see evidenced.", "fallbackSource": "company_sector", "evidence": "hsbc.com/who-we-are: \"we've helped facilitate trade and investment between Asia, the Middle East, Europe and the Americas\"", "url": "https://www.hsbc.com/who-we-are"}, {"pid": "p4", "first": "Priya", "name": "Portfolio Manager, Schroders", "company": "Schroders", "title": "Senior Portfolio Manager", "country": "United Kingdom", "seg": "s3", "segName": "Asset and wealth", "line": "Portfolio management at a firm like Schroders, which invests across public and private markets, builds the habit of testing a growth story against its risks, which is much of a fintech NED's job.", "source": "research", "fallback": "Fintech boards raising capital value NEDs who think like investors, and the habit of testing a growth plan built at Schroders carries well into an independent board or advisory seat.", "fallbackSource": "role", "evidence": "schroders.com about-us: capabilities in equities, fixed income, multi-asset and private markets (Schroders Capital: \"Providing access to a broad range of private asset investment opportunities.\")", "url": "https://www.schroders.com/en/global/individual/about-us/"}, {"pid": "p5", "first": "Oliver", "name": "Director, KPMG UK (role unclear, tier B)", "company": "KPMG UK", "title": "Director, Deal Advisory", "country": "United Kingdom", "seg": "s6", "segName": "Advisory", "line": "Deal advisory work at KPMG means looking at a business the way a buyer or investor would, and that habit of pressure-testing a plan is useful on an advisory board or as a NED.", "source": "research", "fallback": "Advisors at KPMG spend years working with boards from outside the room, and the step from advisor to NED is shorter than many people assume.", "fallbackSource": "company_sector", "evidence": "kpmg.com/uk/en/about: \"KPMG in the UK is a provider of professional services, including audit, tax and advisory.\" Deal advisory is listed in its services; the role comes from the job title.", "url": "https://kpmg.com/uk/en/about.html"}, {"pid": "p6", "first": "Tom", "name": "self-employed investor (no company, tier C)", "company": "Self-employed", "title": "Board Member", "country": "United Kingdom", "seg": "s5", "segName": "Investors", "line": "Investors often already sit on portfolio boards, but an independent NED seat is a different job, with a different search behind it.", "source": "sector", "fallback": "Investors often already sit on portfolio boards, but an independent NED seat is a different job, with a different search behind it.", "fallbackSource": "sector", "evidence": "Company is 'Self-employed' and there is no company domain to research: the sector line is used.", "url": null}, {"pid": "p7", "first": "Lena", "name": "Head of Operations, Deutsche Bank, Germany (EU rules, not UK)", "company": "Deutsche Bank AG", "title": "Head of Operations", "country": "Germany", "seg": "s1", "segName": "Banking", "line": "Running operations at a bank that spans corporate, investment and private banking, as Deutsche Bank does, gives practical resilience experience that sits well on a fintech board or advisory panel.", "source": "research", "fallback": "Operational resilience is now a board-level question at regulated fintechs, and someone who has run operations at Deutsche Bank brings the practical side of it to the table.", "fallbackSource": "role", "evidence": "db.com/who-we-are: Corporate Bank, Investment Bank, Private Bank and Asset Management businesses.", "url": "https://www.db.com/who-we-are"}], EVENT={"DATE": "Thursday 10 December", "TIME": "12:00 UK time"}, SENDER={"name": "Abhay Rajesh", "headline": "AI Automations & Analytics Lead \u00b7 FINTECH Circle Board Programme", "initials": "AR"}, SRC={"research": "Company research", "role": "Role-based", "company_sector": "Company + sector", "sector": "Sector fallback", "generic": "Generic fallback"};
+const KEY="w13-linkedin-review-v1", SYNC="https://script.google.com/macros/s/AKfycbyyccQiZpUclwfg22QG-sGXwNNXCdNGNaZxjxbhJV_7VcYIJh5rP0yrryAb0Xm9tTZFeg/exec", NAMEKEY="fintech-circle-review-name";
+const ROLES=[{role:"owner",label:"Susanne"},{role:"team",label:"FINTECH team"}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LSget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}};
+let EV=LSget(KEY,"[]"); if(!Array.isArray(EV)) EV=[];
+let REMOTE=new Set(LSget(KEY+"-remote","[]")), syncState="connecting", retryT=null, backoff=2000;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const isMine=p=>String(p).indexOf("w13-li-")===0;
+function merge(list){const have=new Set(EV.map(e=>e.id));let n=0;(list||[]).forEach(e=>{if(e&&e.id&&isMine(e.post)&&!have.has(e.id)){EV.push(e);have.add(e.id);n++;}});EV.sort((a,b)=>String(a.t).localeCompare(String(b.t)));return n;}
+const comments=p=>EV.filter(e=>e.post===p&&e.kind==="comment");
+function appr(p,role){const l=EV.filter(e=>e.post===p&&e.kind==="approve"&&e.role===role);return l.length?l[l.length-1]:null;}
+const isOn=a=>!!(a&&(a.value===true||a.value==="true"));
+const approved=k=>ROLES.every(r=>isOn(appr(k,r.role)));
+const pending=()=>EV.filter(e=>!REMOTE.has(e.id));
+const fmtT=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function push(e){fetch(SYNC,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(e)}).catch(()=>{syncState="offline";syncBadge();});}
+function add(e){e.id=uid();e.t=new Date().toISOString();EV.push(e);LSset(KEY,EV);push(e);syncBadge();schedule(2500);refresh();}
+function schedule(ms){clearTimeout(retryT);retryT=setTimeout(pull,ms);}
+async function pull(){
+  try{const r=await fetch(SYNC+"?t="+Date.now()); const remote=await r.json();
+    REMOTE=new Set(remote.filter(x=>isMine(x.post)).map(x=>x.id)); LSset(KEY+"-remote",[...REMOTE]);
+    const n=merge(remote); LSset(KEY,EV); syncState="live"; pending().forEach(push);
+    if(n){refresh();toast(n+" new review item"+(n===1?"":"s"));}
+  }catch(err){syncState="offline";}
+  syncBadge();
+  if(pending().length){schedule(backoff);backoff=Math.min(backoff*1.6,30000);}else{backoff=2000;schedule(45000);}
+}
+function syncBadge(){const el=document.getElementById("sync"),k=pending().length;
+  const m=syncState==="offline"?[`Offline · ${k} waiting, retrying`,"warn"]:syncState==="connecting"?["Connecting…",""]:k?[`Saving ${k}…`,"warn"]:["✓ All saved to shared sheet","ok"];
+  el.textContent=m[0]; el.className="syncb "+m[1];}
+window.addEventListener("pagehide",()=>{pending().forEach(e=>{try{navigator.sendBeacon(SYNC,new Blob([JSON.stringify(e)],{type:"text/plain;charset=utf-8"}))}catch(x){}});});
+
+const I={
+ sig:'<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>',
+ wifi:'<svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 11.6a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zM3.9 7.2a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0zM1 4.2a10.6 10.6 0 0 1 15 0l-1.4 1.4a8.6 8.6 0 0 0-12.2 0z"/></svg>',
+ bat:'<svg width="28" height="13" viewBox="0 0 28 13"><rect x=".6" y=".6" width="24" height="11.8" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><rect x="2.2" y="2.2" width="20.8" height="8.6" rx="2" fill="currentColor"/></svg>'
+};
+let LEAD=LEADS[0].pid, MODE="sample";
+const lead=()=>LEADS.find(l=>l.pid===LEAD);
+function msgHtml(text){const L=lead();
+  let h=esc(text).replace(/(https:\/\/[^\s<]+)/g,'<span class="gm-link">$1</span>');
+  if(MODE==="tokens") return h.replace(/\[\[LINE\]\]/g,'<span class="tok">{{company}}</span><span class="toklbl">← opening line</span>').replace(/\{\{firstName\}\}/g,'<span class="tok">{{firstName}}</span>');
+  return h.replace(/\[\[LINE\]\]/g,`<span class="pl src-${L.source}">${esc(L.line)}</span>`).replace(/\{\{firstName\}\}/g,esc(L.first));}
+const plain=(text,L)=>text.replace(/\[\[LINE\]\]/g,L.line).replace(/\{\{firstName\}\}/g,L.first);
+const tokens=text=>text.replace(/\[\[LINE\]\]/g,"{{company}}");
+const frame=inner=>`<div class="phone-wrap"><div class="phone"><div class="screen">
+  <div class="sb"><span>9:41</span><span class="sb-icons">${I.sig}${I.wifi}${I.bat}</span></div>${inner}<div class="home"></div></div><div class="island"></div></div></div>`;
+const SEPS={L2:"After you accepted",L3:"3 working days later",L4:"2 working days later"};
+function phone(s){const L=lead();
+  if(s.tid==="L1") return frame(`<div class="li-top"><span style="font-weight:600">My Network</span></div>
+    <div class="li-body"><div class="li-kind">Invitation · ${esc(s.when)}</div>
+    <div class="li-inv"><div class="h"><span class="li-av">${SENDER.initials}</span><div><b>${esc(SENDER.name)}</b><small>${esc(SENDER.headline)}</small></div></div>
+    <div class="note">${msgHtml(s.text)}</div><div class="btns"><span>Ignore</span><span class="acc">Accept</span></div></div></div>`);
+  const upto=STAGES.filter(x=>x.tid!=="L1"&&x.tid<=s.tid);
+  return frame(`<div class="li-top"><span class="li-av">${SENDER.initials}</span><div><b>${esc(SENDER.name)}</b><small>${esc(SENDER.headline)}</small></div></div>
+    <div class="li-body">${upto.map(x=>`<div class="li-sep">${SEPS[x.tid]}${x.inspec?"":" · proposed"}</div>
+      <div class="li-msg"><span class="li-av">${SENDER.initials}</span><div class="li-bub"><b>${esc(SENDER.name)}</b><small>to ${esc(MODE==="tokens"?"{{firstName}}":L.first)}</small>${msgHtml(x.text)}</div></div>`).join("")}</div>`);
+}
+const DRAFTS={};
+function revHtml(k,what){const cs=comments(k), me=localStorage.getItem(NAMEKEY)||"";
+  return `<div class="appr">${ROLES.map(x=>{const a=appr(k,x.role),on=isOn(a);
+      return `<label class="ck${on?" on":""}"><input type="checkbox" data-k="${k}" data-role="${x.role}"${on?" checked":""}><span>Approved by ${x.label}${a?`<small>${esc(a.name||"")}${a.name?" · ":""}${esc(fmtT(a.t))}</small>`:""}</span></label>`;}).join("")}</div>
+    <div class="feed">${cs.length?cs.map(c=>`<div class="fbi"><span class="fav">${esc((c.name||"?").trim().slice(0,1).toUpperCase())}</span><div><div class="fbh"><b>${esc(c.name||"Reviewer")}</b><span>${esc(fmtT(c.t))}${REMOTE.has(c.id)?"":" · saving"}</span></div><div class="fbt">${esc(c.text).replace(/\n/g,"<br>")}</div></div></div>`).join(""):`<div class="fbe">No feedback yet.</div>`}</div>
+    <input data-name placeholder="Your name" value="${esc(me)}">
+    <textarea data-fb="${k}" placeholder="Feedback on ${what}: wording, tone, accuracy…">${esc(DRAFTS[k]||"")}</textarea>
+    <div class="fbrow"><span class="saved">${cs.length} ${cs.length===1?"note":"notes"}</span><button class="btn" data-addfb="${k}">Add feedback</button></div>`;}
+const words=t=>(t.match(/[A-Za-z0-9'&]+/g)||[]).length;
+function card(s,i){const L=lead(), txt=plain(s.text,L);
+  return `<article class="pcard" id="${s.id}" data-k="${s.id}">
+    <header class="chead">
+      <div class="crow"><span class="pid"><span class="snum">${i+1}</span>${esc(s.name)}</span><span class="inspec${s.inspec?"":" prop"}">${s.inspec?"In the campaign":"Proposed"}</span></div>
+      <div class="meta"><b>When:</b> ${esc(s.when)}<br><b>Purpose:</b> ${esc(s.purpose)}<br><b>CTA:</b> ${esc(s.cta)}</div>
+      <div class="crow" style="margin-top:6px"><span class="when">${words(txt)} words · ${txt.length} chars here · worst case ${s.worst} / ${s.limit}</span><button class="copyb" data-copy="${i}">Copy template</button></div>
+      <div class="chk ${s.checks.length?"bad":"ok"}">${s.checks.length?"Checks failing: "+esc(s.checks.join(" | ")):"✓ All automatic checks pass"+(s.text.includes("[[LINE]]")?" for all 7 example leads":"")}</div>
+      ${s.prev?`<details class="prev"><summary>Previous version · ${esc(s.prevNote)}</summary><pre>${esc(s.prev)}</pre></details>`:`<div class="prev" style="color:#555">New stage: there was no follow-up before.</div>`}
+    </header>
+    ${phone(s)}
+    <section class="rev" data-rev="${s.id}" data-what="this message">${revHtml(s.id,"this message")}</section>
+  </article>`;}
+function engRows(){
+  return `<tr><th style="width:22%">Example lead</th><th>Opening line used</th><th style="width:30%">Review</th></tr>`+LEADS.map(L=>{const k="w13-li-line-"+L.pid;
+    return `<tr><td><b>${esc(L.first)}</b> · ${esc(L.title)}<br>${esc(L.company)} · ${esc(L.country)}<br><small>${esc(L.segName)}</small></td>
+    <td><span class="sbadge src-${L.source}">${esc(SRC[L.source])}</span> <span class="pl src-${L.source}">${esc(L.line)}</span>
+      <div class="ev">${L.evidence?("Evidence: "+esc(L.evidence)+(L.url?` · <a href="${esc(L.url)}" target="_blank" rel="noopener">source</a>`:"")):""}</div>
+      ${L.source==="research"?`<div class="ev">If research fails: <span class="sbadge src-${L.fallbackSource}">${esc(SRC[L.fallbackSource])}</span> ${esc(L.fallback)}</div>`:""}</td>
+    <td><section class="rev" data-rev="${k}" data-what="this opening line">${revHtml(k,"this opening line")}</section></td></tr>`;}).join("");}
+function render(){
+  const ev=EVENT.DATE+", "+EVENT.TIME; document.getElementById("evdate").textContent=ev; document.getElementById("evd2").textContent=ev;
+  document.getElementById("flow").innerHTML=`<span class="st">0 · Profile visit (day 0, no message)</span>`+STAGES.map((s,i)=>`<span class="ar">→</span><span class="st${s.inspec?"":" prop"}">${i+1} · ${esc(s.name)}<br><small>${esc(s.when)}</small></span>`).join("");
+  document.getElementById("leadbar").innerHTML=LEADS.map(L=>`<button data-lead="${L.pid}" class="${L.pid===LEAD?"on":""}">${esc(L.first)} · ${esc(L.title)}, ${esc(L.company)}<small>${esc(SRC[L.source])}</small></button>`).join("");
+  document.getElementById("rail").innerHTML=STAGES.map(card).join("");
+  document.getElementById("engtable").innerHTML=engRows();
+  layout();
+}
+// open each thread at its newest message (as LinkedIn does), and line the phones up across cards
+function layout(){
+  document.querySelectorAll("#rail .li-body").forEach(b=>b.scrollTop=b.scrollHeight);
+  const hs=[...document.querySelectorAll("#rail .chead")]; hs.forEach(h=>h.style.minHeight="");
+  const mx=Math.max(...hs.map(h=>h.offsetHeight)); hs.forEach(h=>h.style.minHeight=mx+"px");
+}
+window.addEventListener("resize",()=>{clearTimeout(layout._t);layout._t=setTimeout(layout,150);});
+document.addEventListener("toggle",layout,true);
+const ALLK=()=>STAGES.map(s=>s.id).concat(LEADS.map(L=>"w13-li-line-"+L.pid));
+function nav(){
+  document.getElementById("sidenav").innerHTML=`<h4 style="color:#141414;font-size:12px">LinkedIn sequence</h4>`+STAGES.map((s,i)=>`<a href="#${s.id}"><span>${i+1} · ${esc(s.name)}<small>${s.inspec?"in the campaign":"proposed"} · ${approved(s.id)?"approved":"needs review"}</small></span></a>`).join("")+
+   `<h4 style="color:#141414;font-size:12px">Opening lines</h4><a href="#engine"><span>Personalisation engine<small>${LEADS.filter(L=>approved("w13-li-line-"+L.pid)).length} of ${LEADS.length} lines approved</small></span></a>
+    <a href="#changes"><span>What changed</span></a><a href="#unchanged"><span>Unchanged · decisions</span></a>`;}
+function tally(){const ks=ALLK(),n=ks.filter(approved).length;document.getElementById("tally").innerHTML=`<b>${n}</b> of ${ks.length} approved`;}
+function refresh(){document.querySelectorAll(".rev[data-rev]").forEach(el=>{if(!el.contains(document.activeElement)||document.activeElement.type==="checkbox"||document.activeElement.tagName==="BUTTON") el.innerHTML=revHtml(el.dataset.rev,el.dataset.what);});nav();tally();}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),1200);}
+render();nav();tally();syncBadge();pull();
+document.addEventListener("change",e=>{const el=e.target; if(!el.dataset.role) return;
+  const box=el.closest(".rev"), nm=(box.querySelector("[data-name]").value||"").trim()||localStorage.getItem(NAMEKEY)||"";
+  if(nm) LSset(NAMEKEY,nm); const role=ROLES.find(r=>r.role===el.dataset.role);
+  add({post:el.dataset.k,kind:"approve",role:role.role,value:el.checked,name:nm||role.label}); toast("Saved");});
+document.addEventListener("input",e=>{const el=e.target; if(el.dataset.fb) DRAFTS[el.dataset.fb]=el.value;
+  if(el.matches&&el.matches("[data-name]")){LSset(NAMEKEY,el.value.trim());document.querySelectorAll("[data-name]").forEach(x=>{if(x!==el)x.value=el.value;});}});
+document.addEventListener("click",async e=>{
+  const lb=e.target.closest("[data-lead]"); if(lb){LEAD=lb.dataset.lead;render();refresh();return;}
+  const mb=e.target.closest("[data-m]"); if(mb){MODE=mb.dataset.m;mb.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===mb));render();refresh();return;}
+  const cb=e.target.closest("[data-copy]"); if(cb){const t=tokens(STAGES[+cb.dataset.copy].text);
+    try{await navigator.clipboard.writeText(t);toast("Copied, with tokens");}catch(x){prompt("Copy the template:",t);}return;}
+  const b=e.target.closest("[data-addfb]"); if(!b) return;
+  const k=b.dataset.addfb, box=b.closest(".rev"), ta=box.querySelector("[data-fb]"), text=ta.value.trim(), nm=(box.querySelector("[data-name]").value||"").trim();
+  if(!nm){box.querySelector("[data-name]").focus();toast("Add your name first");return;} if(!text){ta.focus();return;}
+  LSset(NAMEKEY,nm); delete DRAFTS[k]; b.blur(); add({post:k,kind:"comment",name:nm,text}); toast("Feedback added");});
+document.getElementById("scale").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return;
+  document.documentElement.style.setProperty("--s",b.dataset.v); [...e.currentTarget.children].forEach(x=>x.classList.toggle("on",x===b));});
+document.getElementById("hl").addEventListener("click",e=>{const off=document.body.classList.toggle("nohl"); e.currentTarget.classList.toggle("on",!off);});
+document.getElementById("copyfb").addEventListener("click",async()=>{
+  const lines=["W13 LinkedIn sequence: review feedback",""];
+  const one=(k,label)=>{const on=r=>isOn(appr(k,r))?"✓":"–"; lines.push(`${label}: Susanne ${on("owner")} · Team ${on("team")}`);
+    comments(k).forEach(cm=>lines.push(`  ${cm.name}: ${cm.text.replace(/\n/g," ")}`));};
+  STAGES.forEach((s,i)=>one(s.id,`${i+1} · ${s.name}${s.inspec?"":" (proposed)"}`));
+  LEADS.forEach(L=>one("w13-li-line-"+L.pid,`Opening line · ${L.title}, ${L.company} (${SRC[L.source]})`));
+  const txt=lines.join("\n"); try{await navigator.clipboard.writeText(txt);toast("Feedback copied");}catch(e){prompt("Copy the feedback:",txt);}});
+})();
+</script></body></html>
